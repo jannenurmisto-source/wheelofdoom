@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wheel of Doom: Apocalypse Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Inline&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for a darker, more intense theme */
+        :root {
+            --primary-color: #dc2626; /* Intense Red (Red 600) */
+            --accent-color: #f59e0b;  /* Amber/Warning color */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c0a09; /* Near-black (Stone 950) */
+            color: #f9fafb; /* Light text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .bungee-font {
+            font-family: 'Bungee Inline', cursive;
+        }
+
+        /* Added animation for an ominous pulse effect */
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 15px rgba(220, 38, 38, 0.5), 0 0 40px rgba(220, 38, 38, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(220, 38, 38, 0.9), 0 0 60px rgba(220, 38, 38, 0.5); }
+        }
+        
+        .apocalypse-glow {
+            animation: pulse-red 2.5s infinite ease-in-out;
+        }
+
+        /* Styling for the visual 'wheel' element */
+        .wheel-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 300px;
+            height: 300px;
+            position: relative;
+            margin: 2rem auto;
+            border-radius: 50%;
+            /* A more ominous gradient */
+            background: conic-gradient(
+                #7f1d1d 0% 25%, /* Dark Red */
+                #4c051a 25% 50%, /* Deep Crimson */
+                #292524 50% 75%, /* Dark Grey */
+                #92400e 75% 100%  /* Brown/Orange */
+            );
+            box-shadow: 0 0 40px rgba(220, 38, 38, 0.9), inset 0 0 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .spinning {
+            transition: transform 3s cubic-bezier(0.1, 0.7, 0.3, 1);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid var(--accent-color); /* Yellow pointer */
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="w-full max-w-xl mx-auto p-4 md:p-8 bg-neutral-900 rounded-2xl shadow-2xl border-4 border-red-800 apocalypse-glow">
+        
+        <!-- Full Screen and Language Switch Buttons -->
+        <div class="flex justify-between mb-4">
+            <!-- Full Screen Button -->
+            <button id="fullscreen-btn" onclick="toggleFullScreen()" class="text-sm px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-lg text-red-300 transition duration-200">
+                FULL SCREEN
+            </button>
+            <!-- Language Switch Button -->
+            <button id="lang-switch-btn" onclick="toggleLanguage()" class="text-sm px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded-lg text-red-300 transition duration-200">
+                Vaihda kieli: Suomi
+            </button>
+        </div>
+
+        <!-- Main Title -->
+        <h1 id="main-title" class="text-4xl md:text-5xl font-extrabold text-center mb-6 bungee-font tracking-wider text-red-500">
+            WHEEL OF DOOM: APOCALYPSE EDITION
+        </h1>
+        <p id="mode-prompt" class="text-center text-xl font-semibold mb-8 text-amber-400">Choose Your Fate:</p>
+
+        <!-- 1. Mode Selection -->
+        <div id="mode-selection" class="space-y-4 md:space-y-0 md:flex md:space-x-8 justify-center">
+            <button id="group-btn" onclick="setupGame('group')" class="w-full md:w-1/2 py-4 px-6 bg-red-800 hover:bg-red-700 text-white text-2xl font-bold rounded-xl shadow-lg transition duration-300 transform hover:scale-105 border-b-8 border-red-950">
+                <span class="text-3xl">💀</span> The Horde (Group)
+            </button>
+            <button id="individual-btn" onclick="setupGame('individual')" class="w-full md:w-1/2 py-4 px-6 bg-yellow-600 hover:bg-yellow-500 text-gray-900 text-2xl font-bold rounded-xl shadow-lg transition duration-300 transform hover:scale-105 border-b-8 border-yellow-900">
+                <span class="text-3xl">👤</span> The Loner (Solo)
+            </button>
+        </div>
+
+        <!-- 2. Wheel View -->
+        <div id="wheel-view" class="hidden text-center">
+
+            <!-- Wheel Container (Visual Only) -->
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+            </div>
+
+            <!-- Spin Button (Color changed to toxic lime) -->
+            <button id="spin-button" onclick="spinWheel()" class="mt-8 py-4 px-10 bg-lime-700 hover:bg-lime-600 text-gray-900 text-2xl font-extrabold rounded-full shadow-xl transition duration-300 transform hover:scale-105 active:scale-95 border-b-8 border-lime-900 disabled:opacity-50 disabled:cursor-not-allowed">
+                SPIN THE ORBITER!
+            </button>
+
+            <!-- Result Area -->
+            <div class="mt-10 p-6 bg-neutral-800 rounded-xl border-2 border-red-600 shadow-inner min-h-[150px]">
+                <h3 id="result-title" class="text-2xl font-bold text-red-400 mb-2">The Judgment:</h3>
+                <p id="result-text" class="text-3xl font-extrabold text-amber-400 italic">
+                    Press SPIN THE ORBITER to reveal your doom.
+                </p>
+            </div>
+            
+            <!-- Reset Button -->
+            <button id="reset-btn" onclick="resetGame()" class="mt-6 text-sm text-gray-400 hover:text-red-400 transition duration-200">
+                &larr; Return to Selection
+            </button>
+
+        </div>
+
+        <!-- Status Message (Hidden while result is displayed) -->
+        <div id="status-message" class="text-center text-red-500 mt-4 hidden">
+            <div class="inline-block p-3 bg-red-900 rounded-lg animate-pulse">
+                <span id="status-text" class="font-bold">Fate is turning...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TASK LISTS (FINNISH) ---
+        const FI_GROUP_TASKS = [
+            "Esittäkää hidastettuna kohtaus siitä, kun asteroidit iskeytyvät maahan.",
+            "Tehkää yhteinen kuolonhuuto – mahdollisimman dramaattisesti!",
+            "Järjestäkää “viimeinen illallinen” pantomiimina.",
+            "Esittäkää kohtaus, jossa päätätte, kuka ryhmästänne syö viimeisen säilykepurkin.", // INTENSIFIED
+            "Muodostakaa ihmispyramidi ja huutakaa: “Selviydyimme!”",
+            "Kuvitelkaa, että lattia on laavaa – viimeinen seisova ryhmä voittaa.",
+            "Yksi teistä on zombie, muut yrittävät paeta hitaasti (hidastettuna).",
+            "Näyttäkää, miten pelastatte toisianne meteorisateessa.",
+            "Tehkää 5 sekunnin 'hengenlähdön traileri' viimeisestä ihmisestä.", // INTENSIFIED
+            "Esittäkää, miten yritätte houkutella avaruusolentoja pelastamaan teidät.",
+            "Keksikää ryhmänä yksi “selviytymissääntö” maailmanlopun varalle.",
+            "Kertokaa lyhyesti, mikä ruoka pelastaisi maailman.",
+            "Keksikää huuto, jolla varoitatte muita maailmanlopusta.",
+            "Tehkää hätäkokous: Kuka on heikoin lenkki ja miksi hän jää ulos bunkkerista?", // INTENSIFIED
+            "Valitkaa ryhmän johtaja ja antakaa hänelle dramaattinen maailmanloppupuhe (10 sek).",
+            "Keksikää ryhmän nimi, joka selviäisi maailmanlopusta.",
+            "Kertokaa yhdessä 3 asiaa, jotka otatte mukaan bunkkeriin.",
+            "Tehkää yhteinen “kauhuresepti” – yksi sanoo aineksen kerrallaan.",
+            "Päättäkää yhdessä, mikä eläin olisi paras selviytyjä.",
+            "Kertokaa, mikä juoma olisi “viimeinen drinkki maan päällä”.",
+            "Matkikaa kauhuelokuvan pahista 5 sekunnin ajan.",
+            "Tehkää 3 sekunnin tanssi maailmanlopulle.",
+            "Kertokaa, kuka teistä söisi toisen ensimmäisenä (leikillisesti).",
+            "Tehkää yhteinen “kauhuasento” kuvaa varten.",
+            "Keksikää uusi laji maailmanlopun olympialaisiin.",
+            "Tehkää “ravintolamainos” viimeisen päivän menusta.",
+            "Keksikää kauhuelokuvan nimi, jossa te olette päähenkilöt.",
+            "Valitkaa yksi ja esitelkää hänet “viimeisenä tarjoilijana maan päällä”.",
+            "Esittäkää mainos pelottavasta ruokatuotteesta.",
+            "Keksikää maailmanlopun happy hour -tarjous.",
+            "Laskekaa yhdessä 10:stä nollaan mahdollisimman dramaattisesti.",
+            "Huutakaa yhtä aikaa “ME EMME LUOVUTA!” ja jääkää poseeraukseen.",
+            "Ottakaa yhteinen selfie “selviytyjinä”.",
+            "Tehkää aalto, kuin tsunami lähestyisi.",
+            "Valitkaa yksi ja antakaa hänelle “viimeinen toive”.",
+            "Päättäkää yhdessä, mikä on maailmanlopun virallinen ruoka.",
+            "Päättäkää, minkä ruokalajin avulla zombiet kesytettäisiin.",
+            "Kertokaa kolme sanaa, jotka kuvaavat viimeistä hetkeä maapallolla.",
+            "Antakaa toisillenne viimeinen (kuvitteellinen) malja ja sanokaa “Skål maailmanlopulle!”"
+        ];
+
+        const FI_INDIVIDUAL_TASKS = [
+            "Tee paras pelästynyt ilmeesi – jää siihen 5 sekunniksi.",
+            "Kuiskuta pelottava resepti.",
+            "Näytä, miten juokset karkuun zombeja.",
+            "Kerro yhdellä sanalla, mikä olisi viimeinen toiveesi.",
+            "Tee nopea “viimeisen drinkin” skoolaussimulaatio.",
+            "Näytä ilmeesi, kun huomaat, että maailmanloppu on tänään.",
+            "Kerro, mitä ruokaa söisit viimeisenä (1 lause).",
+            "Anna oma “selviytymisvinkkisi” maailmanloppuun.",
+            "Keksi yksi uusi juoman nimi, joka sopisi viimeiseen iltaan.",
+            "Tee oma “kauhuelokuvan” pahisnauru."
+        ];
+
+        // --- TASK LISTS (ENGLISH) ---
+        const EN_GROUP_TASKS = [
+            "Perform a slow-motion scene of asteroids striking Earth.",
+            "Perform a collective death cry—as dramatically as possible!",
+            "Stage 'The Last Supper' in mime.",
+            "Stage a dramatic argument over who gets the last can of rotten peaches.", // INTENSIFIED
+            "Form a human pyramid and scream: “We survived!”",
+            "The Floor is Lava—the last group standing wins.",
+            "One of you is a zombie; the others try to escape in slow-motion.",
+            "Act out saving each other during a meteor shower.",
+            "Create a 5-second 'Final Broadcast' news report detailing the end of days.", // INTENSIFIED
+            "Demonstrate how you would lure aliens to save you.",
+            "Collectively invent one 'Apocalypse Survival Rule.'",
+            "Briefly explain which food could save the world.",
+            "Invent a battle cry to warn others of the apocalypse.",
+            "Decide which group member will be sacrificed and why (playfully).",
+            "Choose a group leader and have them deliver a dramatic 10-second Doomsday speech.",
+            "Invent a group name that would survive the apocalypse.",
+            "Collectively name 3 items you would take into the bunker.",
+            "Create a communal 'Horror Recipe'—one ingredient at a time.",
+            "Decide together which animal would be the ultimate survivor.",
+            "Name the 'Last Drink on Earth.'",
+            "Imitate a horror movie villain for 5 seconds.",
+            "Perform a 3-second 'End of the World' dance.",
+            "Declare which member will be the 'Wasteland Prophet' and deliver a cryptic prophecy.", // INTENSIFIED
+            "Create a group 'Horror Pose' for a photo.",
+            "Invent a new sport for the Apocalypse Olympics.",
+            "Create a 'restaurant ad' for the Last Day Menu.",
+            "Invent a horror movie title where you are the main characters.",
+            "Choose one person and introduce them as 'The Last Waiter on Earth.'",
+            "Act out an advertisement for a terrifying food product.",
+            "Invent an Apocalypse Happy Hour special.",
+            "Count down from 10 to 0 together as dramatically as possible.",
+            "Simultaneously shout “WE WILL NOT GIVE UP!” and hold the pose.",
+            "Take a group 'Survivor' selfie.",
+            "Perform 'The Wave' as if a Tsunami is approaching.",
+            "Choose one person and grant them a 'Last Wish.'",
+            "Decide together on the official food of the apocalypse.",
+            "Decide which dish would tame the zombies.",
+            "State three words that describe the final moment on Earth.",
+            "Raise a (fictional) final toast to each other and say “Cheers to the Apocalypse!”"
+        ];
+
+        const EN_INDIVIDUAL_TASKS = [
+            "Make your best horrified face—hold it for 5 seconds.",
+            "Whisper a terrifying recipe.",
+            "Demonstrate how you would run from zombies.",
+            "State your last wish in one word.",
+            "Perform a quick 'Last Drink' toast simulation.",
+            "Show your face when you realize the apocalypse is today.",
+            "State the last food you would eat (1 sentence).",
+            "Give your personal 'Apocalypse Survival Tip.'",
+            "Invent one new drink name fit for the final night.",
+            "Perform your own 'horror movie villain' laugh."
+        ];
+        
+        // --- TEXT CONSTANTS ---
+        const TEXT = {
+            en: {
+                title: "WHEEL OF DOOM: APOCALYPSE EDITION",
+                modePrompt: "Choose Your Fate:",
+                groupBtn: "The Horde (Group)",
+                individualBtn: "The Loner (Solo)",
+                spinBtn: "SPIN THE ORBITER!",
+                spinBtnSpinning: "ORBITING...",
+                resultTitle: "The Judgment:",
+                resultPrompt: "Press SPIN THE ORBITER to reveal your doom.",
+                statusMsg: "Fate is turning...",
+                resetBtn: "&larr; Return to Selection",
+                langSwitchBtn: "Vaihda kieli: Suomi",
+                modeTextGroup: "Mode: THE HORDE. Spin your collective doom!",
+                modeTextIndividual: "Mode: THE LONER. Spin your solitary fate!",
+                fullScreenBtn: "FULL SCREEN", // NEW TEXT
+            },
+            fi: {
+                title: "MAAILMANLOPUN ONNENPYÖRÄ",
+                modePrompt: "Valitse kohtalosi:",
+                groupBtn: "Ryhmä (The Horde)",
+                individualBtn: "Yksilö (The Loner)",
+                spinBtn: "PYÖRITÄ!",
+                spinBtnSpinning: "PYÖRII...",
+                resultTitle: "Tuomio:",
+                resultPrompt: "Paina PYÖRITÄ nähdäksesi kohtalosi.",
+                statusMsg: "Kohtalo pyörii...",
+                resetBtn: "&larr; Palaa valintaan",
+                langSwitchBtn: "Change Language: English",
+                modeTextGroup: "Tila: RYHMÄ. Pyöritä kohtalonne!",
+                modeTextIndividual: "Tila: YKSILÖ. Pyöritä kohtalosi!",
+                fullScreenBtn: "KOKO NÄYTTÖ", // NEW TEXT
+            }
+        };
+
+        let currentTasks = [];
+        let gameMode = '';
+        let currentLang = 'en'; // Default language is English
+        const spinDuration = 3000; // 3 seconds
+
+        // --- DOM Elements ---
+        const mainTitleEl = document.getElementById('main-title');
+        const modePromptEl = document.getElementById('mode-prompt');
+        const groupBtnEl = document.getElementById('group-btn');
+        const individualBtnEl = document.getElementById('individual-btn');
+        const spinButtonEl = document.getElementById('spin-button');
+        const resultTitleEl = document.getElementById('result-title');
+        const resultTextEl = document.getElementById('result-text');
+        const statusTextEl = document.getElementById('status-text');
+        const resetBtnEl = document.getElementById('reset-btn');
+        const langSwitchBtnEl = document.getElementById('lang-switch-btn');
+        const fullScreenBtnEl = document.getElementById('fullscreen-btn'); // NEW ELEMENT
+
+        const modeSelectionEl = document.getElementById('mode-selection');
+        const wheelViewEl = document.getElementById('wheel-view');
+        const statusMessageEl = document.getElementById('status-message');
+        const wheelContainer = document.querySelector('.wheel-container');
+
+        // --- FUNCTIONS ---
+
+        /**
+         * Päivittää kaikki käyttöliittymän tekstit nykyisen kielen mukaan.
+         */
+        function updateUI() {
+            const langData = TEXT[currentLang];
+            mainTitleEl.textContent = langData.title;
+            modePromptEl.textContent = langData.modePrompt;
+            groupBtnEl.innerHTML = `<span class="text-3xl">💀</span> ${langData.groupBtn}`;
+            individualBtnEl.innerHTML = `<span class="text-3xl">👤</span> ${langData.individualBtn}`;
+            langSwitchBtnEl.textContent = langData.langSwitchBtn;
+            fullScreenBtnEl.textContent = langData.fullScreenBtn; // UPDATE FULLSCREEN BUTTON
+
+            // Update texts in wheel view (only if visible)
+            if (!wheelViewEl.classList.contains('hidden')) {
+                // If game mode is set, use the specific mode text
+                if (gameMode) {
+                    modePromptEl.textContent = gameMode === 'group' ? langData.modeTextGroup : langData.modeTextIndividual;
+                }
+                resultTitleEl.textContent = langData.resultTitle;
+                // If not spinning, update the prompt text
+                if (spinButtonEl.disabled === false && spinButtonEl.textContent !== langData.spinBtnSpinning) {
+                    spinButtonEl.textContent = langData.spinBtn;
+                    resultTextEl.textContent = langData.resultPrompt;
+                }
+                resetBtnEl.innerHTML = langData.resetBtn;
+                statusTextEl.textContent = langData.statusMsg;
+            } else {
+                // Reset to default spin button text when back on mode selection
+                spinButtonEl.textContent = langData.spinBtn;
+            }
+        }
+
+        /**
+         * Kytkee koko näytön tilan päälle/pois.
+         */
+        function toggleFullScreen() {
+            // Check if full-screen mode is currently active
+            if (!document.fullscreenElement) {
+                // If not active, request full-screen on the entire document body
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen: ${err.message} (${err.name})`);
+                    // Display an error message for user
+                    resultTextEl.textContent = currentLang === 'fi' ? "Koko näytön tila epäonnistui (selain ei sallinut). Kokeile F11." : "Full-screen failed (browser disallowed). Try F11.";
+                });
+            } else {
+                // If active, exit full-screen mode
+                document.exitFullscreen();
+            }
+        }
+
+
+        /**
+         * Vaihtaa kielen (en/fi) ja päivittää käyttöliittymän.
+         */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'fi' : 'en';
+            // If the wheel view is visible, we must reset to mode selection first
+            if (!wheelViewEl.classList.contains('hidden')) {
+                resetGame(); 
+            }
+            updateUI();
+        }
+
+        /**
+         * Asettaa pelitilan ja siirtyy onnenpyöränäkymään.
+         * @param {'group'|'individual'} mode - 'group' tai 'individual'
+         */
+        function setupGame(mode) {
+            gameMode = mode;
+            const tasks = currentLang === 'fi' ? 
+                (mode === 'group' ? FI_GROUP_TASKS : FI_INDIVIDUAL_TASKS) :
+                (mode === 'group' ? EN_GROUP_TASKS : EN_INDIVIDUAL_TASKS);
+            currentTasks = tasks;
+
+            const langData = TEXT[currentLang];
+            modePromptEl.textContent = mode === 'group' ? langData.modeTextGroup : langData.modeTextIndividual;
+            modeSelectionEl.classList.add('hidden');
+            wheelViewEl.classList.remove('hidden');
+
+            resultTextEl.textContent = langData.resultPrompt;
+            spinButtonEl.textContent = langData.spinBtn;
+            spinButtonEl.disabled = false; 
+        }
+
+        /**
+         * Käynnistää onnenpyörän pyörityksen.
+         */
+        function spinWheel() {
+            if (spinButtonEl.disabled) return;
+
+            const langData = TEXT[currentLang];
+            
+            // 1. Valitse satunnainen tehtävä
+            const randomIndex = Math.floor(Math.random() * currentTasks.length);
+            const selectedTask = currentTasks[randomIndex];
+
+            // Estä tuplaklikkaukset ja näytä tila
+            spinButtonEl.disabled = true;
+            spinButtonEl.textContent = langData.spinBtnSpinning;
+            resultTextEl.textContent = langData.statusMsg;
+            statusMessageEl.classList.remove('hidden');
+
+            // 2. Käynnistä visuaalinen spin-animaatio
+            wheelContainer.classList.add('spinning');
+            
+            // Satunnainen ylimääräinen pyörähdyskulma tehosteena
+            const extraRotation = Math.floor(Math.random() * 360) + 1800; 
+            wheelContainer.style.transform = `rotate(${extraRotation}deg)`;
+
+            // 3. Näytä tulos animaation päätyttyä
+            setTimeout(() => {
+                // Poista animaatioluokat ja nollaa pyöritys
+                wheelContainer.classList.remove('spinning');
+                wheelContainer.style.transform = 'rotate(0deg)'; 
+
+                resultTextEl.textContent = selectedTask;
+                statusMessageEl.classList.add('hidden');
+                
+                // Salli uusi pyöritys
+                spinButtonEl.disabled = false;
+                spinButtonEl.textContent = langData.spinBtn;
+            }, spinDuration);
+        }
+
+        /**
+         * Palauttaa pelin alkutilaan.
+         */
+        function resetGame() {
+            gameMode = '';
+            currentTasks = [];
+            modeSelectionEl.classList.remove('hidden');
+            wheelViewEl.classList.add('hidden');
+            spinButtonEl.disabled = false;
+            updateUI(); // Päivitä tekstit alkutilaan
+        }
+
+        // Initialize UI on load
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
